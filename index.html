@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bon Permintaan Barang - RS Pantiwilasa Citaru</title>
+<meta name="claude:search" content="Aplikasi bon permintaan barang rutin dan tidak rutin untuk RS Pantiwilasa Citaru. Unit mengajukan bon, petugas logistik (dengan kata sandi) melihat semua pengajuan dan mengunduh rekap Excel. Tema biru.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef4fb;--card:#fff;--tx:#10233f;--mut:#5b6f8c;--pri:#1565c0;--pri2:#0d47a1;--bd:#c9d8ee;--soft:#e3eefc;--ok:#1b7f4b;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1626;--card:#13243b;--tx:#e6eefb;--mut:#93a9c9;--pri:#4d9bff;--pri2:#2f7de0;--bd:#25405f;--soft:#1a3250;--ok:#4cc38a;--bad:#ff7b7b}}
+:root[data-theme="dark"]{--bg:#0b1626;--card:#13243b;--tx:#e6eefb;--mut:#93a9c9;--pri:#4d9bff;--pri2:#2f7de0;--bd:#25405f;--soft:#1a3250;--ok:#4cc38a;--bad:#ff7b7b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:150px;padding:11px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:17px;color:var(--pri)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input[readonly]{background:var(--soft);font-weight:700;letter-spacing:1px}
+input[type=checkbox]{width:auto}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pri2)}.btn.sec{background:var(--soft);color:var(--pri)}.btn.red{background:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{border:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top;font-size:13px}
+th{background:var(--soft);color:var(--pri)}td input,td select,td textarea{padding:5px 7px}
+.ok{background:var(--soft);border-left:4px solid var(--ok);padding:10px 12px;border-radius:8px;margin-top:10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--pri)}
+.pill.t{background:#fff3e0;color:#b25e00}
+.note{font-size:12px;color:var(--mut)}.hide{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.thumb{max-width:70px;max-height:70px;border-radius:6px;display:block}
+.pw{background:var(--soft);border:1px dashed var(--pri);padding:8px 12px;border-radius:8px;margin:10px 0}
+</style>
+</head>
+<body>
+<header><h1>🏥 Bon Permintaan Barang</h1><p>Rumah Sakit Pantiwilasa Citaru</p></header>
+<div class="wrap">
+<div class="tabs"><button id="tU" class="on">📝 Unit Pemohon</button><button id="tL">📦 Petugas Logistik</button></div>
+<div id="warn" class="card hide">Penyimpanan bersama tidak tersedia pada tampilan ini, sehingga pengajuan tidak bisa dikirim ke logistik.</div>
+
+<section id="vU">
+<div class="card"><h2>Form Pengajuan Bon</h2>
+<div class="g">
+<div><label>Nomor Surat (otomatis)</label><input id="no" readonly value="........"></div>
+<div><label>Tanggal</label><input id="tgl" type="date"></div>
+<div><label>Jenis Barang</label><select id="kat"><option value="rutin">Barang Rutin</option><option value="tidak">Barang Tidak Rutin</option></select></div>
+<div><label>Bagian / Ruangan</label><select id="unit"></select></div>
+</div></div>
+
+<div class="card"><h2 id="jt">Daftar Barang Rutin</h2>
+<div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<p><button class="btn sec" id="add">+ Tambah Baris</button></p></div>
+
+<div class="card" id="apv"></div>
+<div class="row"><span class="note">Setelah dikirim, bon langsung tercatat di halaman Petugas Logistik.</span><button class="btn" id="kirim">Kirim Bon</button></div>
+<div id="msg"></div>
+</section>
+
+<section id="vL" class="hide">
+<div id="login" class="card"><h2>Masuk Petugas Logistik</h2>
+<label>Kata sandi</label><input id="pw" type="password" style="max-width:280px"> <p><button class="btn" id="masuk">Masuk</button> <span id="pe" class="note" style="color:var(--bad)"></span></p></div>
+<div id="panel" class="hide">
+<div class="card"><div class="row"><h2 style="margin:0">Bon Masuk dari Unit (<span id="jml">0</span>)</h2>
+<div><button class="btn" id="xl">⬇ Unduh Excel</button> <button class="btn sec" id="keluar">Keluar</button></div></div>
+<div class="g" style="margin-top:12px"><div><label>Filter jenis</label><select id="fk"><option value="">Semua</option><option value="rutin">Rutin</option><option value="tidak">Tidak Rutin</option></select></div>
+<div><label>Filter bagian</label><select id="fu"><option value="">Semua</option></select></div></div></div>
+<div id="list"></div>
+</div></section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const UNITS=["Sdm","Sekretariat","Keuangan","Akuntansi","IT","Pengadaan","Logistik","Piutang","Pendaftaran","Admisi Rawat Inap","Customer Care","Humas","Rekam Medis","Casemix","AKP (Administrasi Keuangan Pasien)","Farmasi rawat jalan","Farmasi rawat inap","Instalasi Gizi","Laboratorium","Radiologi","Lab PA","CSSD","Laundry dan Kesling","Unit Perbaikan Fasilitas (UPF)","MCU","Homecare","Umum/ Rumah Tangga","Ruang Anggrek","Ruang Bugenvil","Ruang Cempaka","Ruang Dahlia","Ruang Edelweis","Ruang Flamboyan","Ruang Gardenia","Ruang intensif (ICU/PICU/NICU)","Hemodialisa","Rehabilitasi Medik"];
+const PASS="logistik123";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let db=null,items=[],bons=[],kepala="",setuju=false,unsub=null;
+const blank=k=>k==="rutin"?{nama:"",satuan:"",jumlah:"",ket:""}:{nama:"",satuan:"",jumlah:"",ket:"",desk:"",jenis:"Barang baru",it:"Belum direkomendasikan",toko:"Online",img:""};
+const pad=n=>String(n).padStart(8,"0");
+$("unit").innerHTML=UNITS.map(u=>`<option>${esc(u)}</option>`).join("");
+$("fu").innerHTML+=UNITS.map(u=>`<option>${esc(u)}</option>`).join("");
+$("tgl").value=new Date().toISOString().slice(0,10);
+
+function show(w){$("vU").classList.toggle("hide",w!=="U");$("vL").classList.toggle("hide",w!=="L");$("tU").classList.toggle("on",w==="U");$("tL").classList.toggle("on",w==="L")}
+$("tU").onclick=()=>show("U");$("tL").onclick=()=>show("L");
+
+function opts(arr,v){return arr.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}
+function render(){
+  const k=$("kat").value;
+  $("jt").textContent=k==="rutin"?"Daftar Barang Rutin":"Daftar Barang Tidak Rutin";
+  $("th").innerHTML="<tr><th>No</th><th>Nama Barang</th><th>Satuan</th><th>Jumlah</th><th>Keterangan</th>"+(k==="tidak"?"<th>Deskripsi / Ukuran</th><th>Baru / Pengganti</th><th>Rekomendasi IT/BPF</th><th>Toko Online / Offline</th><th>Gambar</th>":"")+"<th></th></tr>";
+  $("tb").innerHTML=items.map((it,i)=>`<tr data-i="${i}"><td>${i+1}</td>
+  <td><input data-f="nama" value="${esc(it.nama)}"></td><td><input data-f="satuan" value="${esc(it.satuan)}" style="width:80px"></td>
+  <td><input data-f="jumlah" type="number" min="1" value="${esc(it.jumlah)}" style="width:80px"></td><td><input data-f="ket" value="${esc(it.ket)}"></td>
+  ${k==="tidak"?`<td><textarea data-f="desk" rows="2">${esc(it.desk)}</textarea></td>
+  <td><select data-f="jenis">${opts(["Barang baru","Barang pengganti"],it.jenis)}</select></td>
+  <td><select data-f="it">${opts(["Belum direkomendasikan","Direkomendasikan","Tidak direkomendasikan"],it.it)}</select></td>
+  <td><select data-f="toko">${opts(["Online","Offline"],it.toko)}</select></td>
+  <td><input type="file" accept="image/*" data-img style="width:150px">${it.img?`<img class="thumb" src="${esc(it.img)}" alt="gambar barang">`:""}</td>`:""}
+  <td><button class="btn red" data-del>✕</button></td></tr>`).join("");
+  const who=k==="rutin"?"Kepala Bagian":"Kepala Unit";
+  $("apv").innerHTML=`<h2>Persetujuan ${who}</h2><div class="g"><div><label>Nama ${who}</label><input id="kn" value="${esc(kepala)}"></div></div><p><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" id="kc"${setuju?" checked":""}> Telah disetujui oleh ${who.toLowerCase()}</label></p>`;
+  $("kn").oninput=e=>kepala=e.target.value;$("kc").onchange=e=>setuju=e.target.checked;
+}
+function reset(){items=[blank($("kat").value)];kepala="";setuju=false;render()}
+$("kat").onchange=reset;
+$("add").onclick=()=>{items.push(blank($("kat").value));render()};
+$("tb").addEventListener("input",e=>{const tr=e.target.closest("tr");if(!tr||!e.target.dataset.f)return;items[+tr.dataset.i][e.target.dataset.f]=e.target.value});
+$("tb").addEventListener("click",e=>{if(e.target.dataset.del!==undefined){const i=+e.target.closest("tr").dataset.i;items.splice(i,1);if(!items.length)items.push(blank($("kat").value));render()}});
+$("tb").addEventListener("change",e=>{
+  if(e.target.dataset.img===undefined)return;const f=e.target.files[0],i=+e.target.closest("tr").dataset.i;if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const s=Math.min(1,260/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);items[i].img=c.toDataURL("image/jpeg",.6);URL.revokeObjectURL(u);render()};im.src=u});
+
+async function nextNo(){
+  const snap=await db.collection("bon").get();let max=-1;snap.docs.forEach(d=>{const n=parseInt(d.id,10);if(n>max)max=n});
+  return max+1}
+$("kirim").onclick=async()=>{
+  const msg=$("msg");msg.innerHTML="";
+  const k=$("kat").value,clean=items.filter(x=>x.nama.trim());
+  const err=m=>{msg.innerHTML=`<div class="ok" style="border-color:var(--bad)">${esc(m)}</div>`};
+  if(!db)return err("Penyimpanan tidak tersedia.");
+  if(!clean.length)return err("Isi minimal satu nama barang.");
+  if(clean.some(x=>!x.satuan.trim()||!(+x.jumlah>0)))return err("Satuan dan jumlah wajib diisi untuk setiap barang.");
+  if(!kepala.trim()||!setuju)return err("Nama kepala dan centang persetujuan wajib diisi.");
+  $("kirim").disabled=true;
+  try{
+    let n=await nextNo(),done=false,holder="u"+Math.random().toString(36).slice(2);
+    for(let t=0;t<20&&!done;t++,n++){
+      const r=await db.doc("nomor/"+pad(n)).acquire({holder,ttlMs:600000});
+      if(r.acquired){
+        await db.doc("bon/"+pad(n)).set({no:pad(n),kat:k,unit:$("unit").value,tgl:$("tgl").value,items:clean,kepala:kepala.trim(),setuju:true,dibuat:new Date().toISOString()});
+        msg.innerHTML=`<div class="ok">✅ Bon nomor <b>${pad(n)}</b> berhasil dikirim ke Petugas Logistik.</div>`;done=true;reset()}}
+    if(!done)err("Gagal mendapatkan nomor surat, coba lagi.");
+  }catch(e){err("Gagal mengirim: "+(e.message||e.code||"kesalahan"))}
+  $("kirim").disabled=false;refreshNo()};
+async function refreshNo(){if(db){try{$("no").value=pad(await nextNo())}catch(e){}}}
+
+function loggedIn(){try{return sessionStorage.getItem("lg")==="1"}catch(e){return false}}
+function enter(){$("login").classList.add("hide");$("panel").classList.remove("hide");listen()}
+$("masuk").onclick=()=>{if($("pw").value===PASS){try{sessionStorage.setItem("lg","1")}catch(e){}enter()}else $("pe").textContent="Kata sandi salah."};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("masuk").click()};
+$("keluar").onclick=()=>{try{sessionStorage.removeItem("lg")}catch(e){}$("panel").classList.add("hide");$("login").classList.remove("hide");$("pw").value=""};
+$("fk").onchange=$("fu").onchange=drawList;
+function listen(){if(unsub||!db)return;unsub=db.collection("bon").orderBy("dibuat","desc").onSnapshot(s=>{bons=s.docs.map(d=>d.data());drawList()},e=>{$("list").innerHTML='<div class="card">Data tidak bisa dimuat.</div>'})}
+function drawList(){
+  const fk=$("fk").value,fu=$("fu").value,L=bons.filter(b=>(!fk||b.kat===fk)&&(!fu||b.unit===fu));
+  $("jml").textContent=L.length;
+  $("list").innerHTML=L.length?L.map(b=>{const t=b.kat==="tidak";return `<div class="card"><div class="row"><div><b>No. ${esc(b.no)}</b> <span class="pill${t?" t":""}">${t?"Tidak Rutin":"Rutin"}</span></div><span class="note">${esc(b.tgl)}</span></div>
+  <p style="margin:6px 0"><b>${esc(b.unit)}</b> · ${t?"Kepala Unit":"Kepala Bagian"}: ${esc(b.kepala)} · ✔ Telah disetujui</p>
+  <div class="tw"><table><tr><th>No</th><th>Nama Barang</th><th>Satuan</th><th>Jml</th><th>Keterangan</th>${t?"<th>Deskripsi</th><th>Jenis</th><th>IT/BPF</th><th>Toko</th><th>Gambar</th>":""}</tr>
+  ${b.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.nama)}</td><td>${esc(x.satuan)}</td><td>${esc(x.jumlah)}</td><td>${esc(x.ket)}</td>${t?`<td>${esc(x.desk)}</td><td>${esc(x.jenis)}</td><td>${esc(x.it)}</td><td>${esc(x.toko)}</td><td>${x.img&&x.img.startsWith("data:image/")?`<img class="thumb" src="${esc(x.img)}" alt="">`:""}</td>`:""}</tr>`).join("")}</table></div></div>`}).join(""):'<div class="card note">Belum ada bon masuk.</div>'}
+$("xl").onclick=async()=>{
+  const dl=await claude.use("downloads");if(!dl){$("list").insertAdjacentHTML("afterbegin",'<div class="card">Unduhan tidak tersedia di tampilan ini.</div>');return}
+  const R=[["No Surat","Tanggal","Bagian/Ruangan","No","Nama Barang","Satuan","Jumlah","Keterangan","Kepala Bagian","Persetujuan"]],T=[["No Surat","Tanggal","Bagian/Ruangan","No","Nama Barang","Satuan","Jumlah","Keterangan","Deskripsi/Ukuran","Baru/Pengganti","Rekomendasi IT/BPF","Toko Online/Offline","Ada Gambar","Kepala Unit","Persetujuan"]];
+  [...bons].reverse().forEach(b=>b.items.forEach((x,i)=>{
+    if(b.kat==="rutin")R.push([b.no,b.tgl,b.unit,i+1,x.nama,x.satuan,+x.jumlah,x.ket,b.kepala,"Telah disetujui oleh kepala bagian"]);
+    else T.push([b.no,b.tgl,b.unit,i+1,x.nama,x.satuan,+x.jumlah,x.ket,x.desk,x.jenis,x.it,x.toko,x.img?"Ya":"Tidak",b.kepala,"Telah disetujui oleh kepala unit"])}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(R),"Barang Rutin");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(T),"Barang Tidak Rutin");
+  const data=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+  try{await dl.save({filename:"bon-permintaan-barang-"+new Date().toISOString().slice(0,10)+".xlsx",data})}catch(e){}};
+
+reset();
+(async()=>{try{db=await claude.use("db")}catch(e){}
+  if(!db){$("warn").classList.remove("hide");$("kirim").disabled=true;return}
+  refreshNo();if(loggedIn())enter()})();
+</script>
+</body>
+</html>
